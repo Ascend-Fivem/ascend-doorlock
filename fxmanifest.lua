@@ -8,6 +8,7 @@ version '1.0.0'
 ui_page 'html/index.html'
 
 shared_scripts {
+    '@ascend-base/bridge/qb/names.lua', -- keep first
     'config.lua',
     'configs/*.lua',
     '@ascend-base/shared/locale.lua',
@@ -24,3 +25,5 @@ files {
     'html/*.css',
     'html/sounds/*.ogg',
 }
+
+provide 'qb-doorlock'
