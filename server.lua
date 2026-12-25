@@ -175,7 +175,7 @@ RegisterNetEvent('ascend-doorlock:server:updateState', function(doorID, locked, 
 
 	if not Config.DoorList[doorID].autoLock then return end
 	SetTimeout(Config.DoorList[doorID].autoLock, function()
-		if Config.DoorList[doorID].locked then return end
+		if not Config.DoorList[doorID] or Config.DoorList[doorID].locked then return end
 		Config.DoorList[doorID].locked = true
 		if Config.DoorStates[doorID] == nil then Config.DoorStates[doorID] = locked elseif Config.DoorStates[doorID] ~= locked then Config.DoorStates[doorID] = nil end
 		TriggerClientEvent('ascend-doorlock:client:setState', -1, playerId, doorID, true, src or false, enableSounds, enableAnimation)

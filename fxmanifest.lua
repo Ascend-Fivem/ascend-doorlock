@@ -16,7 +16,11 @@ shared_scripts {
     'locales/*.lua'
 }
 
-server_script 'server.lua'
+server_scripts {
+    'server.lua',
+    'admin.lua'
+}
+
 client_script 'client.lua'
 
 files {

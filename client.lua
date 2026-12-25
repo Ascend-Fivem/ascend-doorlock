@@ -760,6 +760,27 @@ RegisterNetEvent('ascend-doorlock:client:newDoorAdded', function(data, id, creat
 	TriggerEvent('ascend-doorlock:client:setState', creatorSrc, id, data.locked, false, true, true)
 end)
 
+-- The admin panel changed a door, or removed it when there is no data
+RegisterNetEvent('ascend-doorlock:client:doorChanged', function(id, data)
+	local old = Config.DoorList[id]
+	if old then
+		for _, leaf in pairs(old.doors or { old }) do
+			if leaf.doorHash and IsDoorRegisteredWithSystem(leaf.doorHash) then
+				DoorSystemSetDoorState(leaf.doorHash, 0, false, false)
+				RemoveDoorFromSystem(leaf.doorHash)
+			end
+		end
+
+		nearbyDoors[id] = nil
+		old.distance = -1 -- out of reach, so the loop below lets go of it if you are standing next to it
+	end
+
+	Config.DoorList[id] = data
+	if not data then return end
+
+	TriggerEvent('ascend-doorlock:client:setState', 0, id, data.locked, false, false, false)
+end)
+
 RegisterNetEvent('ascend-doorlock:client:ToggleDoorDebug', function()
 	Config.DoorDebug = not Config.DoorDebug
 	HandleDoorDebug()
@@ -843,10 +864,10 @@ RegisterKeyMapping('remotetriggerdoor', Lang:t('general.keymapping_remotetrigger
 -- Threads
 
 CreateThread(function()
-	if Config.PersistentDoorStates and isLoggedIn then
+	if isLoggedIn then
 		Wait(1000)
 		SetupDoors()
-	end -- Required for pulling in door states properly from live ensures
+	end -- Required for pulling in door states and doors from the admin panel properly from live ensures
 
 	updateDoors()
 	HandleDoorDebug()
